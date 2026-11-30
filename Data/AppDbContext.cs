@@ -153,7 +153,6 @@ public class AppDbContext : DbContext
             }
         );
 
-        // PostgreSQL wymaga cudzysłowów dla nazw z wielkimi literami, więc wszystko zapisujemy małymi literami
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
         {
             entity.SetTableName(entity.GetTableName()!.ToLowerInvariant());
