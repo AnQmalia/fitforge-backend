@@ -14,7 +14,6 @@ builder.Services.AddControllers()
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddHttpClient<OpenAiService>();
 builder.Services.AddHttpClient<GeminiService>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(120);

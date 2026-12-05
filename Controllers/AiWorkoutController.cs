@@ -9,16 +9,13 @@ namespace FitForge.Api.Controllers;
 public class AiWorkoutController : ControllerBase
 {
     private readonly GeminiService _geminiService;
-    private readonly OpenAiService _openAiService;
     private readonly IConfiguration _configuration;
 
     public AiWorkoutController(
         GeminiService geminiService,
-        OpenAiService openAiService,
         IConfiguration configuration)
     {
         _geminiService = geminiService;
-        _openAiService = openAiService;
         _configuration = configuration;
     }
 
@@ -38,39 +35,24 @@ public class AiWorkoutController : ControllerBase
 
         try
         {
-            if (!string.IsNullOrWhiteSpace(_configuration["Gemini:ApiKey"]))
+            if (string.IsNullOrWhiteSpace(_configuration["Gemini:ApiKey"]))
             {
-                var generatedPlan = await _geminiService.GenerateWorkoutPlanTextAsync(
-                    goal,
-                    level,
-                    equipment);
-
-                return Ok(new
+                return StatusCode(503, new
                 {
-                    Message = "Git",
-                    PlanContent = generatedPlan,
-                    Source = "gemini"
+                    Message = "Brak skonfigurowanego klucza API (Gemini:ApiKey)."
                 });
             }
 
-            if (!string.IsNullOrWhiteSpace(_configuration["OpenAi:ApiKey"]))
-            {
-                var generatedPlan = await _openAiService.GenerateWorkoutPlanTextAsync(
-                    goal,
-                    level,
-                    equipment);
+            var generatedPlan = await _geminiService.GenerateWorkoutPlanTextAsync(
+                goal,
+                level,
+                equipment);
 
-                return Ok(new
-                {
-                    Message = "Git",
-                    PlanContent = generatedPlan,
-                    Source = "openai"
-                });
-            }
-
-            return StatusCode(503, new
+            return Ok(new
             {
-                Message = "Brak skonfigurowanego klucza API (Gemini:ApiKey)."
+                Message = "Git",
+                PlanContent = generatedPlan,
+                Source = "gemini"
             });
         }
         catch (Exception ex)
