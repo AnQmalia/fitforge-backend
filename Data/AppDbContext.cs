@@ -7,11 +7,11 @@ public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-    public DbSet<User> Users => Set<User>();
-    public DbSet<MuscleGroup> MuscleGroups => Set<MuscleGroup>();
-    public DbSet<Exercise> Exercises => Set<Exercise>();
-    public DbSet<WorkoutPlan> WorkoutPlans => Set<WorkoutPlan>();
-    public DbSet<WorkoutPlanItem> WorkoutPlanItems => Set<WorkoutPlanItem>();
+    public DbSet<User> Users { get; set; } = null!;
+    public DbSet<MuscleGroup> MuscleGroups { get; set; } = null!;
+    public DbSet<Exercise> Exercises { get; set; } = null!;
+    public DbSet<WorkoutPlan> WorkoutPlans { get; set; } = null!;
+    public DbSet<WorkoutPlanItem> WorkoutPlanItems { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
