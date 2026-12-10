@@ -110,6 +110,67 @@ public class WorkoutPlansController: ControllerBase
             }
     }
 
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateWorkoutPlan(int id, [FromBody] CreateWorkoutPlanDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Name) || dto.Items.Count == 0)
+            return BadRequest(new { Message = "Plan musi mieć nazwę i co najmniej jedno ćwiczenie." });
+
+        var plan = await _context.WorkoutPlans
+            .Include(p => p.WorkoutPlanItems)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (plan == null)
+            return NotFound();
+
+        using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            plan.Name = dto.Name.Trim();
+            _context.WorkoutPlanItems.RemoveRange(plan.WorkoutPlanItems);
+
+            foreach (var itemDto in dto.Items)
+            {
+                var item = new WorkoutPlanItem
+                {
+                    WorkoutPlanId = plan.Id,
+                    ExerciseId = itemDto.ExerciseId,
+                    DayOfWeek = string.IsNullOrWhiteSpace(itemDto.DayOfWeek) ? "" : itemDto.DayOfWeek,
+                    Sets = 1,
+                    TargetReps = itemDto.TargetReps,
+                    Weight = itemDto.Weight,
+                    SetNumber = itemDto.SetNumber < 1 ? 1 : itemDto.SetNumber,
+                    ExerciseOrder = itemDto.ExercisesOrder
+                };
+
+                _context.WorkoutPlanItems.Add(item);
+            }
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return Ok(new { Message = "Plan treningowy został pomyślnie zaktualizowany", PlanId = plan.Id });
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            return StatusCode(500, new { Message = "Error", error = ex.Message });
+        }
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteWorkoutPlan(int id)
+    {
+        var plan = await _context.WorkoutPlans.FindAsync(id);
+        if (plan == null)
+            return NotFound();
+
+        _context.WorkoutPlans.Remove(plan);
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
     private async Task<int> ResolveUserIdAsync(int userId)
     {
         if (userId > 0 && await _context.Users.AnyAsync(user => user.Id == userId))

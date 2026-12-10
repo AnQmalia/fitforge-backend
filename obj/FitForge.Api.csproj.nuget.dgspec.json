@@ -10,7 +10,7 @@
         "projectUniqueName": "/home/user/Pulpit/FitForge.Api/FitForge.Api.csproj",
         "projectName": "FitForge.Api",
         "projectPath": "/home/user/Pulpit/FitForge.Api/FitForge.Api.csproj",
-        "packagesPath": "/tmp/cursor-sandbox-cache/c7cf60ef29f7a1b63558cb9b7e55f8a6/nuget",
+        "packagesPath": "/home/user/.nuget/packages/",
         "outputPath": "/home/user/Pulpit/FitForge.Api/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
